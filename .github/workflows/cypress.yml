@@ -3,15 +3,99 @@ name: Cypress Tests
 on:
   push:
   pull_request:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        type: choice
+        options: [dev, qa, sit, uat]
+        default: qa
+      browser:
+        description: Browser
+        required: true
+        type: choice
+        options: [chrome, firefox, edge, electron]
+        default: chrome
+      suite:
+        description: Test suite
+        required: true
+        type: choice
+        options: [smoke, regression]
+        default: smoke
+  schedule:
+    - cron: '0 2 * * 1-5'
+
+permissions:
+  contents: read
 
 jobs:
-  cypress-run:
+  tests:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        suite:
+          - smoke
+          - regression
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 20
           cache: npm
-      - run: npm ci
-      - run: npm run cy:run
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chrome
+        if: (matrix.suite == 'smoke' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite == matrix.suite)) && (github.event_name != 'workflow_dispatch' || inputs.browser == 'chrome')
+        run: echo "Chrome is preinstalled on GitHub-hosted Ubuntu runners"
+
+      - name: Run Cypress suite
+        if: matrix.suite == 'smoke' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite == matrix.suite)
+        env:
+          CYPRESS_ENVIRONMENT: ${{ github.event_name == 'workflow_dispatch' && inputs.environment || 'qa' }}
+          CYPRESS_BROWSER: ${{ github.event_name == 'workflow_dispatch' && inputs.browser || 'chrome' }}
+          DEV_USERNAME: ${{ secrets.DEV_USERNAME }}
+          DEV_PASSWORD: ${{ secrets.DEV_PASSWORD }}
+          QA_USERNAME: ${{ secrets.QA_USERNAME }}
+          QA_PASSWORD: ${{ secrets.QA_PASSWORD }}
+          SIT_USERNAME: ${{ secrets.SIT_USERNAME }}
+          SIT_PASSWORD: ${{ secrets.SIT_PASSWORD }}
+          UAT_USERNAME: ${{ secrets.UAT_USERNAME }}
+          UAT_PASSWORD: ${{ secrets.UAT_PASSWORD }}
+        run: |
+          SPEC="cypress/e2e/**/*.cy.ts"
+          if [ "${{ matrix.suite }}" = "smoke" ]; then
+            SPEC="cypress/e2e/smoke/**/*.cy.ts"
+          fi
+          npx cypress run \
+            --browser "$CYPRESS_BROWSER" \
+            --env environment="$CYPRESS_ENVIRONMENT" \
+            --spec "$SPEC"
+
+      - name: Generate HTML report
+        if: always() && (matrix.suite == 'smoke' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite == matrix.suite))
+        run: |
+          mkdir -p reports
+          if ls cypress/results/*.json >/dev/null 2>&1; then
+            npm run report
+          fi
+
+      - name: Upload test artifacts
+        if: always() && (matrix.suite == 'smoke' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.suite == matrix.suite))
+        uses: actions/upload-artifact@v4
+        with:
+          name: cypress-${{ matrix.suite }}-${{ github.run_attempt }}
+          path: |
+            cypress/results/
+            cypress/screenshots/
+            cypress/videos/
+            reports/
+          if-no-files-found: ignore
+          retention-days: 14

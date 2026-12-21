@@ -3,23 +3,16 @@ import { selectors } from '../../config/selectors.config';
 import { appConfig } from '../../config/app.config';
 
 class LoginPage extends BasePage {
-
   visitLoginPage() {
     this.visit('/login');
   }
 
   enterUsername(username: string) {
-    this.enterText(
-      selectors.login.username,
-      username
-    );
+    this.enterText(selectors.login.username, username);
   }
 
   enterPassword(password: string) {
-    this.enterText(
-      selectors.login.password,
-      password
-    );
+    this.enterText(selectors.login.password, password);
   }
 
   clickLogin() {
@@ -33,10 +26,7 @@ class LoginPage extends BasePage {
   }
 
   loginWithConfiguredCredentials() {
-    this.login(
-      appConfig.credentials.username,
-      appConfig.credentials.password
-    );
+    this.login(appConfig.credentials.username, appConfig.credentials.password);
   }
 }
 

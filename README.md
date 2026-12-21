@@ -1,545 +1,345 @@
-
 # Cypress TypeScript Enterprise Automation Framework
 
-A reusable, scalable, and maintainable Cypress automation framework built with TypeScript. Designed to help automation testers quickly set up UI and API automation for any web application across multiple environments.
-
-**Clone. Configure. Automate. Execute.**
-
----
+A reusable Cypress and TypeScript framework for UI and API automation. It includes environment configuration, Page Object Models, reusable Cypress commands, fixtures, screenshots, video recording, Mochawesome HTML reports, linting, and GitHub Actions CI.
 
 ## 1. Framework Overview
 
-This framework provides a ready-to-use automation architecture with:
+Run smoke, UI, API, and full regression tests against DEV, QA, SIT, or UAT. The repository is designed for beginners and intentionally keeps one simple execution path: npm scripts call Cypress, Cypress loads an environment JSON file, and test code uses pages, fixtures, commands, and utilities.
 
-- Cypress with TypeScript.
-- Page Object Model (POM).
-- Four-environment support (DEV, QA, SIT, UAT).
-- Centralized environment configuration.
-- Reusable custom Cypress commands.
-- API automation support.
-- Test data management.
-- Authentication and session management.
-- Allure test reporting.
-- Screenshot and video capture.
-- CI/CD integration.
-- Coding standards and reusable utilities.
+## 2. Framework Objectives
 
-## 2. Technology Stack
+- Keep tests readable and isolated.
+- Reuse UI selectors and application behavior through page objects.
+- Separate environment data, credentials, test data, and test code.
+- Produce failure evidence and HTML reports.
+- Run the same commands locally and in CI.
 
-| Technology | Purpose |
-|---|---|
-| Cypress | UI and API automation |
-| TypeScript | Programming language |
-| Node.js | Runtime environment |
-| npm | Package management |
-| Allure | Test reporting |
-| Faker.js | Dynamic test data |
-| ESLint | Code quality |
-| Prettier | Code formatting |
-| GitHub Actions | CI/CD |
+## 3. Technology Stack
 
-## 3. Project Structure
-
-```text
-cypress-typescript-enterprise/
-│
-├── cypress/
-│   ├── e2e/
-│   │   ├── ui/
-│   │   │   ├── login.cy.ts
-│   │   │   └── dashboard.cy.ts
-│   │   │
-│   │   ├── api/
-│   │   │   └── users-api.cy.ts
-│   │   │
-│   │   └── smoke/
-│   │       └── application-smoke.cy.ts
-│   │
-│   ├── pages/
-│   │   ├── BasePage.ts
-│   │   ├── LoginPage.ts
-│   │   └── DashboardPage.ts
-│   │
-│   ├── fixtures/
-│   │   └── testdata.json
-│   │
-│   ├── support/
-│   │   ├── commands/
-│   │   ├── utilities/
-│   │   ├── assertions/
-│   │   ├── types/
-│   │   ├── commands.ts
-│   │   └── e2e.ts
-│   │
-│   └── downloads/
-│
-├── config/
-│   ├── environments/
-│   │   ├── dev.json
-│   │   ├── qa.json
-│   │   ├── sit.json
-│   │   └── uat.json
-│   │
-│   ├── env.config.ts
-│   ├── app.config.ts
-│   └── selectors.config.ts
-│
-├── docs/
-│   ├── installation.md
-│   ├── framework-architecture.md
-│   ├── writing-tests.md
-│   ├── reporting.md
-│   ├── ci-cd.md
-│   └── troubleshooting.md
-│
-├── reports/
-│
-├── .github/
-│   └── workflows/
-│       └── cypress.yml
-│
-├── .env.example
-├── .gitignore
-├── .prettierrc
-├── eslint.config.js
-├── cypress.config.ts
-├── tsconfig.json
-├── package.json
-└── README.md
-```
+| Technology     | Purpose                                     |
+| -------------- | ------------------------------------------- |
+| Cypress 13     | UI/API test execution                       |
+| TypeScript     | Type-safe test code                         |
+| Node.js 20/npm | Runtime and dependencies                    |
+| Mochawesome    | HTML/JSON test reports                      |
+| ESLint 9       | Static code quality                         |
+| Prettier       | Formatting                                  |
+| Faker.js       | Optional generated test data                |
+| GitHub Actions | Push, pull request, schedule, and manual CI |
 
 ## 4. Prerequisites
 
-Install the following before using the framework:
+Install:
 
-- Node.js (supported LTS version).
-- npm.
-- Git.
-- Visual Studio Code (recommended).
-- Chrome, Edge or Firefox.
+- [Git](https://git-scm.com/downloads)
+- Node.js 20 LTS and npm
+- Visual Studio Code
+- Chrome (other browsers depend on local/runner installation)
 
-Verify installations:
+Verify:
 
 ```bash
+git --version
 node --version
 npm --version
-git --version
 ```
 
-## 5. Clone the Repository
+Run commands from the repository root, the directory containing `package.json`.
 
-Clone the framework repository:
+## 5. Fork, Clone, and Setup
 
-```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+1. Fork the repository on GitHub.
+2. Clone your fork:
+
+   ```bash
+   git clone https://github.com/<YOUR_USERNAME>/Cypress.git
+   cd Cypress
+   ```
+
+3. Install dependencies:
+
+   ```bash
+   npm ci
+   ```
+
+   Use `npm ci` for reproducible installs. Use `npm install` only when intentionally changing dependencies.
+
+## 6. Project Structure
+
+```text
+cypress/e2e/ui/          UI specifications
+cypress/e2e/api/         API specifications
+cypress/e2e/smoke/       Fast smoke specifications
+cypress/pages/           Page Object Models
+cypress/support/         Commands, assertions, types, utilities
+cypress/fixtures/        Static test data
+config/environments/     DEV, QA, SIT, UAT URLs
+config/env.config.ts     Environment loader
+config/app.config.ts     Shared Cypress runtime values
+config/selectors.config.ts  Centralized locators
+.github/workflows/       GitHub Actions workflow
+docs/                    Detailed framework guides
+reports/                 Generated HTML report output
 ```
 
-Navigate to the project directory:
+Beginner rule: add tests under `cypress/e2e`, locators under `config/selectors.config.ts`, reusable UI behavior under `cypress/pages`, and static data under `cypress/fixtures`.
 
-```bash
-cd cypress-typescript-enterprise
-```
+## 7. Architecture and Execution Flow
 
-## 6. Install Dependencies
+1. npm starts Cypress.
+2. `cypress.config.ts` reads `--env environment=<name>`.
+3. `config/env.config.ts` loads the matching JSON file.
+4. Cypress sets `baseUrl`, `apiUrl`, and environment credentials.
+5. `cypress/support/e2e.ts` registers custom commands.
+6. A spec runs with setup, test actions, assertions, and automatic failure evidence.
 
-Install all project dependencies:
+## 8. Environment Configuration
 
-```bash
-npm install
-```
+| Environment | File                           | Config name |
+| ----------- | ------------------------------ | ----------- |
+| DEV         | `config/environments/dev.json` | `dev`       |
+| QA          | `config/environments/qa.json`  | `qa`        |
+| SIT         | `config/environments/sit.json` | `sit`       |
+| UAT         | `config/environments/uat.json` | `uat`       |
 
-This will install Cypress, TypeScript and other dependencies defined in `package.json`.
-
-## 7. Configure Application Environments
-
-The framework supports four environments:
-
-| Environment | Configuration File |
-|---|---|
-| DEV | `config/environments/dev.json` |
-| QA | `config/environments/qa.json` |
-| SIT | `config/environments/sit.json` |
-| UAT | `config/environments/uat.json` |
-
-Update the respective configuration files with your application URLs.
-
-### Example: QA Environment
-
-File: `config/environments/qa.json`
+The JSON files currently contain example hosts. Replace them with real application hosts before executing tests:
 
 ```json
 {
   "environment": "QA",
-  "baseUrl": "https://qa.example.com",
-  "apiUrl": "https://qa-api.example.com"
+  "baseUrl": "https://your-qa-host.example",
+  "apiUrl": "https://your-qa-api.example"
 }
 ```
 
-Replace the sample URLs with your application's actual URLs.
+Do not put passwords in these JSON files.
 
-Repeat this configuration for DEV, SIT and UAT.
+## 9. Credential and Secret Configuration
 
-## 8. Configure Application Credentials
+Copy the example file:
 
-Create a local `.env` file using `.env.example` as a reference.
+```bash
+cp .env.example .env
+```
 
-### Example: .env
+Set variables for the environment you use:
 
 ```dotenv
-# DEV Credentials
-DEV_USERNAME=
-DEV_PASSWORD=
-
-# QA Credentials
-QA_USERNAME=
-QA_PASSWORD=
-
-# SIT Credentials
-SIT_USERNAME=
-SIT_PASSWORD=
-
-# UAT Credentials
-UAT_USERNAME=
-UAT_PASSWORD=
+QA_USERNAME=your-test-user
+QA_PASSWORD=your-test-password
 ```
 
-Add the appropriate credentials for each environment.
+Supported names are `DEV_*`, `QA_*`, `SIT_*`, and `UAT_*`. `.env` is ignored by Git. Never commit real credentials.
 
-**Security Guidelines:**
+## 10. Browser Configuration
 
-- Never hardcode credentials in test scripts.
-- Never commit the `.env` file to GitHub.
-- Add `.env` to `.gitignore`.
-- Use CI/CD secret variables for pipeline execution.
-- Avoid exposing credentials in logs or screenshots.
-
-## 9. Configure Application Locators
-
-Update the application-specific element locators in:
-
-`config/selectors.config.ts`
-
-Example:
-
-```typescript
-export const selectors = {
-  login: {
-    username: '[data-testid="username"]',
-    password: '[data-testid="password"]',
-    loginButton: '[data-testid="login-button"]',
-    errorMessage: '[data-testid="error-message"]'
-  },
-
-  dashboard: {
-    title: '[data-testid="dashboard-title"]',
-    profile: '[data-testid="profile-menu"]'
-  }
-};
-```
-
-Replace the example selectors with the locators available in your application.
-
-Centralizing selectors makes maintenance easier when application UI elements change.
-
-## 10. Execute Automation Tests
-
-### Open Cypress Test Runner
+Open Cypress:
 
 ```bash
-npm run cy:open
-```
-
-### Execute all tests in headless mode
-
-```bash
-npm run cy:run
-```
-
-### Execute tests against specific environments
-
-| Environment | Command |
-|---|---|
-| DEV | `npm run cy:dev` |
-| QA | `npm run cy:qa` |
-| SIT | `npm run cy:sit` |
-| UAT | `npm run cy:uat` |
-
-### Execute in interactive mode for a specific environment
-
-```bash
-npm run cy:dev:open
 npm run cy:qa:open
-npm run cy:sit:open
-npm run cy:uat:open
 ```
 
-## 11. Execute Specific Test Suites
+Run headlessly:
 
-The framework supports separate execution of UI, API and smoke test suites.
+```bash
+npm run cy:qa
+npm run cy:chrome
+npm run cy:firefox
+npm run cy:edge
+```
 
-### Smoke Testing
+Only browsers installed on the machine can be selected.
+
+## 11. Executing Tests
+
+The `cy:qa` script runs the complete QA suite headlessly. Expected result: Cypress prints passing/failing spec counts and exits nonzero when a spec fails.
+
+```bash
+npm run cy:qa
+npm run cy:dev
+npm run cy:sit
+npm run cy:uat
+```
+
+Run one spec:
+
+```bash
+npx cypress run --env environment=qa --spec "cypress/e2e/ui/login.cy.ts"
+```
+
+Run smoke tests:
 
 ```bash
 npm run cy:smoke
 ```
 
-### UI Testing
+Run all regression tests:
 
 ```bash
-npm run cy:ui
+npm run cy:regression
 ```
 
-### API Testing
+Run headed mode:
 
 ```bash
-npm run cy:api
+npm run cy:headed
+npx cypress run --headed --env environment=qa --spec "cypress/e2e/ui/login.cy.ts"
 ```
 
-## 12. Page Object Model (POM)
+Tagging is currently implemented by suite folders/spec paths, not custom runtime tags. Use `--spec` or a suite npm script until a tag plugin is added.
 
-All application-specific page objects should be maintained inside:
+Parallel execution in GitHub Actions uses job/spec isolation. Cypress Cloud parallel recording is not configured; do not add `--parallel`/`--record` unless a Cypress Cloud project and record key are intentionally configured.
 
-`cypress/pages/`
+## 12. Reports
 
-Example:
+Every run creates JSON files in `cypress/results/` and, on failure, screenshots in `cypress/screenshots/`; video is enabled in `cypress.config.ts`.
 
-```typescript
-import BasePage from './BasePage';
+Generate the consolidated HTML report:
 
-class LoginPage extends BasePage {
-
-  login(username: string, password: string) {
-    cy.get('[data-testid="username"]').type(username);
-
-    cy.get('[data-testid="password"]')
-      .type(password, { log: false });
-
-    cy.get('[data-testid="login-button"]').click();
-  }
-}
-
-export default new LoginPage();
+```bash
+npm run report
+open reports/mochawesome.html
 ```
 
-Page Objects help maintain reusable application interactions and separate test logic from UI implementation.
+On Windows, open `reports/mochawesome.html` from Explorer. The HTML report is one self-contained file.
 
-## 13. Writing Test Cases
+## 13. Static Checks
 
-Create test files inside:
+```bash
+npm run typecheck
+npm run lint
+npm run format:check
+npm run format
+```
 
-`cypress/e2e/ui/`
+Fix type/lint errors before opening a pull request.
 
-Example:
+## 14. Add a Test
+
+Create `cypress/e2e/ui/profile.cy.ts`:
 
 ```typescript
-import LoginPage from '../../pages/LoginPage';
+import DashboardPage from '../../pages/DashboardPage';
 
-describe('Login Functionality', () => {
-
-  beforeEach(() => {
-    LoginPage.visitLoginPage();
+describe('Profile smoke', { tags: ['@smoke'] }, () => {
+  it('opens the dashboard', () => {
+    DashboardPage.visit();
+    cy.get('[data-testid="dashboard-title"]').should('be.visible');
   });
-
-  it('should login successfully with valid credentials', () => {
-
-    LoginPage.loginWithConfiguredCredentials();
-
-    cy.url().should('include', '/dashboard');
-
-  });
-
 });
 ```
 
-Follow the existing naming conventions when creating new test cases.
+The suite currently does not execute tags; placing smoke tests under `cypress/e2e/smoke/` makes them runnable by `npm run cy:smoke`.
 
-## 14. Custom Cypress Commands
+## 15. Update a Test or Page Object
 
-Reusable commands should be maintained inside:
+- Update spec behavior in `cypress/e2e/**/*.cy.ts`.
+- Update reusable page behavior in `cypress/pages/*.ts`.
+- Update selectors in `config/selectors.config.ts`.
+- Keep test data in `cypress/fixtures/*.json`.
 
-`cypress/support/commands/`
-
-Examples include:
-
-- Login and logout.
-- Common element interactions.
-- Reusable assertions.
-- API authentication.
-- Navigation.
-- Common form operations.
-
-Example:
+Example login:
 
 ```typescript
-cy.login(username, password);
-
-cy.verifyPageTitle('Dashboard');
-
-cy.clickElement('[data-testid="profile"]');
+LoginPage.visitLoginPage();
+LoginPage.loginWithConfiguredCredentials();
+cy.url().should('include', '/dashboard');
 ```
 
-## 15. API Automation
+Do not add credentials to specs or fixtures.
 
-API automation test cases should be maintained inside:
+## 16. Debug Failures
 
-`cypress/e2e/api/`
+1. Run only the failing spec.
+2. Open Cypress headed mode.
+3. Read the Cypress command log and browser console.
+4. Inspect `cypress/screenshots/`.
+5. If video was enabled, inspect `cypress/videos/`.
+6. Check the URL and credentials for the selected environment.
+7. Run `npm run typecheck` and `npm run lint`.
 
-The framework supports:
+Common errors:
 
-- GET requests.
-- POST requests.
-- PUT requests.
-- PATCH requests.
-- DELETE requests.
-- API authentication.
-- Response status validation.
-- Response body validation.
-- Header validation.
+- `Cannot find module 'dotenv'`: run `npm ci`.
+- `Invalid environment`: use `dev`, `qa`, `sit`, or `uat`.
+- Login does not redirect: verify credentials, login route, and selector.
+- Browser missing: install it or select an installed browser.
+- Sample URL unreachable: replace `config/environments/*.json` example hosts with real hosts.
 
-Use Cypress `cy.request()` for API execution.
+## 17. Git and GitHub Workflow
 
-## 16. Test Data Management
-
-Test data should be maintained separately from test scripts.
-
-Recommended approaches:
-
-- Cypress fixtures.
-- JSON test data.
-- Faker.js for dynamic data.
-- API-based test data creation.
-- Environment-specific datasets.
-
-Example:
-
-```typescript
-cy.fixture('testdata').then((data) => {
-  cy.log(data.username);
-});
+```bash
+git switch -c feature/my-test-update
+git status
+git add cypress config docs
+git diff --staged
+git commit -m "Add profile smoke test"
+git push -u origin feature/my-test-update
 ```
 
-Avoid sharing mutable test data across parallel tests.
+Open a pull request from the feature branch to the original repository default branch. CI runs automatically on the pull request.
 
-## 17. Reporting
+## 18. CI/CD Pipeline
 
-The framework is designed to support Allure reporting.
+The workflow is `.github/workflows/cypress.yml`.
 
-Reports should provide:
+It runs:
 
-- Test execution status.
-- Test duration.
-- Failure details.
-- Screenshots.
-- Execution history.
-- Environment information.
+- On every push and pull request.
+- On weekdays at 02:00 UTC.
+- Manually through **Actions > Cypress Tests > Run workflow**.
+- A smoke suite by default for push/PR/manual selection.
+- The selected environment/browser and suite for manual runs.
+- Dependency installation with npm caching.
+- Screenshots, videos, JSON results, and HTML reports as artifacts.
 
-Refer to `docs/reporting.md` for reporting configuration and execution instructions.
+Schedule behavior: the workflow runs smoke and regression suites.
 
-## 18. CI/CD Integration
+Required repository secrets are optional unless credentials are needed:
 
-The framework can be integrated with:
+| Secret                         | Environment |
+| ------------------------------ | ----------- |
+| `DEV_USERNAME`, `DEV_PASSWORD` | DEV         |
+| `QA_USERNAME`, `QA_PASSWORD`   | QA          |
+| `SIT_USERNAME`, `SIT_PASSWORD` | SIT         |
+| `UAT_USERNAME`, `UAT_PASSWORD` | UAT         |
 
-- GitHub Actions.
-- Jenkins.
-- Azure DevOps.
-- GitLab CI/CD.
+In GitHub: **Settings > Secrets and variables > Actions > New repository secret**. Secrets do not appear in logs.
 
-Recommended pipeline stages:
+## 19. CI Report Access
 
-1. Source code checkout.
-2. Dependency installation.
-3. Code quality validation.
-4. Environment configuration.
-5. Cypress test execution.
-6. Report generation.
-7. Test result publishing.
-8. Quality gate evaluation.
+Open the workflow run, select the Cypress job, and download the `cypress-*` artifact. Extract it; open `reports/mochawesome.html`, or inspect the downloaded screenshots/videos.
 
-Refer to `docs/ci-cd.md` for detailed integration instructions.
+## 20. Beginner End-to-End Guide
 
-## 19. Coding Standards
+See [docs/beginner-guide.md](docs/beginner-guide.md) for all 24 lifecycle steps, from software installation through pull request completion.
 
-Follow these standards when contributing:
+## 21. Best Practices
 
-- Use TypeScript for automation development.
-- Follow Page Object Model or application action patterns.
-- Keep selectors centralized.
-- Avoid hardcoded URLs and credentials.
-- Prefer reusable custom commands.
-- Use meaningful test descriptions.
-- Keep test cases independent.
-- Avoid arbitrary fixed waits.
-- Use reliable assertions.
-- Follow ESLint and Prettier rules.
-- Maintain appropriate test coverage.
+- Keep test IDs stable and avoid brittle XPath.
+- Each test must create its own state and clean up its data.
+- Prefer POM methods over direct selectors in specs.
+- Assert outcomes, not sleeps.
+- Never log secrets.
+- Keep specs independent and deterministic.
+- Run typecheck, lint, formatting, then the smallest relevant spec before pushing.
 
-## 20. Security and Best Practices
+## 22. Frequently Asked Questions
 
-- Never commit secrets or passwords.
-- Use environment-specific credentials.
-- Use secure secret management for CI/CD.
-- Mask sensitive information in logs.
-- Avoid using production credentials for automation.
-- Use appropriate access permissions.
-- Review third-party dependencies.
-- Keep Cypress and dependencies updated.
+**Can I run without real credentials?** Yes for public API/smoke tests, but login tests require valid configured credentials.
 
-## 21. Troubleshooting
+**Can I add a database validation?** Yes, add a typed utility and call it from setup; do not commit database credentials.
 
-| Issue | Suggested Solution |
-|---|---|
-| Cypress not opening | Verify Node.js and dependencies |
-| Incorrect base URL | Check the selected environment JSON |
-| Authentication failure | Verify environment credentials |
-| Element not found | Verify application selectors |
-| TypeScript compilation errors | Check tsconfig and type declarations |
-| Test execution failure | Review screenshots and Cypress logs |
-| Environment not loading | Verify environment parameter and configuration |
+**Why is all regression sample code failing?** The repository currently contains example hosts and no target application. Configure real hosts and credentials first.
 
-## 22. Contribution Guidelines
+**Where are reports?** Generate with `npm run report`; HTML is in `reports/mochawesome.html`.
 
-Automation testers are welcome to extend this framework.
+## 23. Detailed Documentation
 
-1. Fork or clone the repository.
-2. Create a feature branch.
-3. Follow existing coding standards.
-4. Add relevant automation coverage.
-5. Validate the changes locally.
-6. Submit a pull request.
-
-Contributions that improve framework reusability, maintainability and scalability are welcome.
-
-## 23. Future Enhancements
-
-The following features can be incorporated as the framework evolves:
-
-- Parallel test execution.
-- Docker support.
-- Accessibility testing using axe-core.
-- Visual regression testing using Percy or Applitools.
-- Advanced test analytics.
-- Jira and test management integration.
-- Enterprise authentication integrations.
-- Centralized execution dashboards.
-
-## 24. Project Objective
-
-The objective of this repository is to provide the automation testing community with a common Cypress TypeScript foundation.
-
-Any automation tester should be able to:
-
-1. Clone the repository.
-2. Install dependencies.
-3. Configure application URLs.
-4. Configure environment-specific credentials.
-5. Update application-specific selectors.
-6. Start writing and executing automated tests.
-
-The framework aims to minimize setup effort and encourage standardized automation practices across projects and teams.
-
----
-
-## Happy Testing!
-
-**Clone. Configure. Automate. Execute.**
-
+- [Framework architecture](docs/framework-architecture.md)
+- [Installation](docs/installation.md)
+- [Writing tests](docs/writing-tests.md)
+- [Troubleshooting](docs/troubleshooting.md)
+- [CI/CD](docs/ci-cd.md)
+- [Beginner guide](docs/beginner-guide.md)
+- [Framework assessment](docs/framework-assessment.md)

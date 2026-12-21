@@ -3,11 +3,11 @@ export const appConfig = {
 
   credentials: {
     username: Cypress.env('username'),
-    password: Cypress.env('password')
+    password: Cypress.env('password'),
   },
 
   timeouts: {
     default: 10000,
-    pageLoad: 30000
-  }
+    pageLoad: 30000,
+  },
 };

@@ -1,5 +1,4 @@
 export class EnvironmentUtils {
-
   static getEnvironment(): string {
     return Cypress.env('environment');
   }

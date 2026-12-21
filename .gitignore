@@ -3,4 +3,5 @@ node_modules/
 cypress/videos/
 cypress/screenshots/
 reports/
+cypress/results/
 .DS_Store

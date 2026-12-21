@@ -7,23 +7,19 @@ const environments = {
   dev,
   qa,
   sit,
-  uat
+  uat,
 };
 
 export type Environment = keyof typeof environments;
 
-export const getEnvironmentConfig = (
-  environment: string
-) => {
-  const selectedEnvironment =
-    environment.toLowerCase() as Environment;
+export const getEnvironmentConfig = (environment: string) => {
+  const selectedEnvironment = environment.toLowerCase() as Environment;
 
-  if (!Object.prototype.hasOwnProperty.call(
-    environments,
-    selectedEnvironment
-  )) {
+  if (
+    !Object.prototype.hasOwnProperty.call(environments, selectedEnvironment)
+  ) {
     throw new Error(
-      `Invalid environment: ${environment}. Use dev, qa, sit or uat.`
+      `Invalid environment: ${environment}. Use dev, qa, sit or uat.`,
     );
   }
 
