@@ -1,0 +1,16 @@
+{
+  "scripts": {
+    "cy:open": "cypress open",
+    "cy:run": "cypress run",
+
+    "cy:dev": "cypress run --env environment=dev",
+    "cy:qa": "cypress run --env environment=qa",
+    "cy:sit": "cypress run --env environment=sit",
+    "cy:uat": "cypress run --env environment=uat",
+
+    "cy:dev:open": "cypress open --env environment=dev",
+    "cy:qa:open": "cypress open --env environment=qa",
+    "cy:sit:open": "cypress open --env environment=sit",
+    "cy:uat:open": "cypress open --env environment=uat"
+  }
+}
